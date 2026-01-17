@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>番茄钟图标生成器</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #1e3c72 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: white;
+        }
+        h1 {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .canvas-container {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        .preview {
+            text-align: center;
+        }
+        canvas {
+            border-radius: 20%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            margin-bottom: 10px;
+        }
+        button {
+            padding: 12px 30px;
+            font-size: 1em;
+            border: none;
+            border-radius: 25px;
+            background: linear-gradient(135deg, #00ff88, #00cc6a);
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            margin: 5px;
+            box-shadow: 0 4px 15px rgba(0, 255, 136, 0.4);
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 255, 136, 0.5);
+        }
+        .instructions {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 15px;
+            max-width: 600px;
+            margin-top: 20px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <h1>🍅 番茄钟图标生成器</h1>
+    <div class="canvas-container">
+        <div class="preview">
+            <canvas id="icon192" width="192" height="192"></canvas>
+            <div>192x192</div>
+            <button onclick="downloadIcon('icon192', 192)">下载 192x192</button>
+        </div>
+        <div class="preview">
+            <canvas id="icon512" width="512" height="512"></canvas>
+            <div>512x512</div>
+            <button onclick="downloadIcon('icon512', 512)">下载 512x512</button>
+        </div>
+    </div>
+    <div class="instructions">
+        <h3>使用说明：</h3>
+        <ol>
+            <li>点击"下载 192x192"按钮，将图标保存为 <code>icon-192.png</code></li>
+            <li>点击"下载 512x512"按钮，将图标保存为 <code>icon-512.png</code></li>
+            <li>将两个图标文件放在与 <code>index.html</code> 相同的目录下</li>
+        </ol>
+    </div>
+
+    <script>
+        function drawIcon(canvas, size) {
+            const ctx = canvas.getContext('2d');
+            const center = size / 2;
+            
+            // 清除画布
+            ctx.clearRect(0, 0, size, size);
+            
+            // 创建渐变背景
+            const gradient = ctx.createLinearGradient(0, 0, size, size);
+            gradient.addColorStop(0, '#1e3c72');
+            gradient.addColorStop(0.5, '#2a5298');
+            gradient.addColorStop(1, '#1e3c72');
+            
+            // 绘制圆角矩形背景
+            ctx.fillStyle = gradient;
+            roundRect(ctx, 0, 0, size, size, size * 0.2);
+            ctx.fill();
+            
+            // 绘制番茄主体
+            const tomatoSize = size * 0.6;
+            const tomatoX = center;
+            const tomatoY = center + size * 0.05;
+            
+            // 番茄阴影
+            const shadowGradient = ctx.createRadialGradient(
+                tomatoX, tomatoY + size * 0.05, 0,
+                tomatoX, tomatoY + size * 0.05, tomatoSize * 0.6
+            );
+            shadowGradient.addColorStop(0, 'rgba(0, 0, 0, 0.3)');
+            shadowGradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = shadowGradient;
+            ctx.beginPath();
+            ctx.ellipse(tomatoX, tomatoY + tomatoSize * 0.3, tomatoSize * 0.5, tomatoSize * 0.3, 0, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // 番茄主体渐变
+            const tomatoGradient = ctx.createRadialGradient(
+                tomatoX - tomatoSize * 0.2, tomatoY - tomatoSize * 0.2, 0,
+                tomatoX, tomatoY, tomatoSize * 0.5
+            );
+            tomatoGradient.addColorStop(0, '#ff6b6b');
+            tomatoGradient.addColorStop(0.5, '#ee5a52');
+            tomatoGradient.addColorStop(1, '#dc4c3f');
+            
+            ctx.fillStyle = tomatoGradient;
+            ctx.beginPath();
+            ctx.ellipse(tomatoX, tomatoY, tomatoSize * 0.45, tomatoSize * 0.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // 番茄高光
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+            ctx.beginPath();
+            ctx.ellipse(tomatoX - tomatoSize * 0.15, tomatoY - tomatoSize * 0.15, tomatoSize * 0.15, tomatoSize * 0.2, -0.5, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // 番茄叶子
+            const leafSize = size * 0.15;
+            ctx.fillStyle = '#4CAF50';
+            ctx.save();
+            ctx.translate(tomatoX, tomatoY - tomatoSize * 0.4);
+            
+            // 绘制3片叶子
+            for (let i = 0; i < 3; i++) {
+                ctx.save();
+                ctx.rotate((Math.PI * 2 / 3) * i - Math.PI / 2);
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.bezierCurveTo(
+                    -leafSize * 0.3, -leafSize * 0.5,
+                    -leafSize * 0.6, -leafSize * 0.3,
+                    -leafSize * 0.5, -leafSize * 0.8
+                );
+                ctx.bezierCurveTo(
+                    -leafSize * 0.4, -leafSize * 1.1,
+                    -leafSize * 0.1, -leafSize * 0.9,
+                    0, -leafSize * 0.7
+                );
+                ctx.bezierCurveTo(
+                    leafSize * 0.1, -leafSize * 0.9,
+                    leafSize * 0.4, -leafSize * 1.1,
+                    leafSize * 0.5, -leafSize * 0.8
+                );
+                ctx.bezierCurveTo(
+                    leafSize * 0.6, -leafSize * 0.3,
+                    leafSize * 0.3, -leafSize * 0.5,
+                    0, 0
+                );
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            }
+            ctx.restore();
+            
+            // 绘制时钟数字 "25"
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+            ctx.font = `bold ${size * 0.25}px 'Segoe UI', Arial, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('25', center, center + size * 0.12);
+        }
+        
+        function roundRect(ctx, x, y, width, height, radius) {
+            ctx.beginPath();
+            ctx.moveTo(x + radius, y);
+            ctx.lineTo(x + width - radius, y);
+            ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+            ctx.lineTo(x + width, y + height - radius);
+            ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+            ctx.lineTo(x + radius, y + height);
+            ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+            ctx.lineTo(x, y + radius);
+            ctx.quadraticCurveTo(x, y, x + radius, y);
+            ctx.closePath();
+        }
+        
+        function downloadIcon(canvasId, size) {
+            const canvas = document.getElementById(canvasId);
+            const link = document.createElement('a');
+            link.download = `icon-${size}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+        
+        // 绘制图标
+        window.onload = () => {
+            drawIcon(document.getElementById('icon192'), 192);
+            drawIcon(document.getElementById('icon512'), 512);
+        };
+    </script>
+</body>
+</html>
